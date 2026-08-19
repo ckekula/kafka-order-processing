@@ -91,3 +91,21 @@ python dlq_consumer.py
 ```bash
 python producer.py
 ```
+
+# Visualize using the UI
+
+Go to `http://localhost:8080`. You will be able to inspect:
+
+## Topics
+
+![alt text](images/topics.png)
+
+You can click on `TOPIC` or `TOPIC.DLQ` to inspect messages inside them:
+
+![alt text](images/dlq-messages.png)
+
+## Consumer Groups
+
+![alt text](images/consumers.png)
+
+You can inspect their partitions and offsets.
