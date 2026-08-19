@@ -57,9 +57,13 @@ orders
 orders.DLQ
 ```
 
-## Create virtual environment
+## Activate virtual environment
 ```bash
 uv venv --python 3.12.12
+# for Linux/macOS:
+source .venv/bin/activate
+# for Windows
+.venv\Script\activate
 ```
 
 ## Install Dependencies
