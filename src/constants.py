@@ -1,5 +1,8 @@
 SCHEMA_PATH = "schema.avsc"
 TOPIC = "orders"
+DLQ_TOPIC = f"{TOPIC}.DLQ"
+MAX_RETRIES = 3
+FAILURE_RATE = 0.75
 
 PRODUCER_CONFIG = {
     "bootstrap.servers": "localhost:9092"
