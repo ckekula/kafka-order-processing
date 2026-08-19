@@ -37,17 +37,14 @@ try:
             continue
 
         order = deserialize_order(msg.value())
-
         price = order["price"]
-
         total += price
         count += 1
-
         average = total / count
 
         print(
             f"Order {order['orderId']} → ${price:.2f}\n"
-            f"Average → ${average:.2f}"
+            f"Running average → ${average:.2f}"
         )
 except KeyboardInterrupt:
     print("\nStopping consumer...")

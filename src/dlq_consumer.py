@@ -52,12 +52,6 @@ def process_order(order):
     if random.random() < FAILURE_RATE:
         raise Exception("Simulated processing failure")
 
-    print(
-        f"Successfully processed order "
-        f"{order['orderId']}"
-    )
-
-
 def send_to_dlq(msg, error, attempts):
     headers = [
         ("error", str(error).encode("utf-8")),
@@ -77,10 +71,12 @@ def send_to_dlq(msg, error, attempts):
 
     producer.flush()
 
+total = 0.0
+count = 0
 
 print(f"Listening for messages on topic: {TOPIC}")
 print(f"DLQ topic: {DLQ_TOPIC}")
-
+print("Calculating running average...")
 
 try:
     while True:
@@ -94,7 +90,7 @@ try:
             continue
 
         order = deserialize_order(msg.value())
-
+        
         print(
             f"\nReceived order: "
             f"{order['orderId']} | "
@@ -107,33 +103,32 @@ try:
 
         for attempt in range(1, MAX_RETRIES + 1):
             print(
-                f"Attempt {attempt}/{MAX_RETRIES} "
-                f"for order {order['orderId']}"
+                f"Attempt {attempt}/{MAX_RETRIES} for order {order['orderId']}"
             )
 
             try:
                 process_order(order)
-
                 success = True
                 break
-
             except Exception as e:
                 last_error = e
-
                 print(f"Attempt {attempt} failed: {e}")
 
         if success:
             consumer.commit(message=msg)
+            price = order["price"]
+            total += price
+            count += 1
+            average = total / count
 
             print(
-                f"Order {order['orderId']} "
-                f"processed successfully"
+                f"Order {order['orderId']} processed successfully\n"
+                f"Running average → ${average:.2f}"
             )
 
         else:
             print(
-                f"Order {order['orderId']} failed "
-                f"after {MAX_RETRIES} attempts"
+                f"Order {order['orderId']} failed after {MAX_RETRIES} attempts"
             )
 
             send_to_dlq(
@@ -146,8 +141,7 @@ try:
             consumer.commit(message=msg)
 
             print(
-                f"Order {order['orderId']} "
-                f"sent to DLQ"
+                f"Order {order['orderId']} sent to DLQ"
             )
 
 except KeyboardInterrupt:
