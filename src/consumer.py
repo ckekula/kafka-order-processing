@@ -4,14 +4,14 @@ import json
 from confluent_kafka import Consumer
 from fastavro import parse_schema, schemaless_reader
 
-from constants import CONSUMER_CONFIG, SCHEMA_PATH, TOPIC
+from constants import NORMAL_CONSUMER_CONFIG, SCHEMA_PATH, TOPIC
 
 with open(SCHEMA_PATH, "r") as f:
     schema = json.load(f)
 
 schema = parse_schema(schema)
 
-consumer = Consumer(CONSUMER_CONFIG)
+consumer = Consumer(NORMAL_CONSUMER_CONFIG)
 consumer.subscribe([TOPIC])
 
 
